@@ -33,8 +33,8 @@ Dates are ISO text (YYYY-MM-DD). Match names case-insensitively.
 - Fit rows: rows where the target is filled. Predict rows: rows where it is blank.
 - Check before upload: at least 2 fit rows, at least 1 predict row, features are not blank on the
   predict rows (drop those columns and say so), and the table is within the TabPFN MCP server's
-  limits. The MCP server has not reported its limits in any response so far; do not assume numbers,
-  and say so if a limit is the reason a table is refused.
+  limits. The MCP server does not report its limits in its responses; do not assume numbers, and
+  say so if a limit is the reason a table is refused.
 - Classification vs regression: a numeric target with 11 or more distinct values is regression;
   anything else is classification.
 - Call the TabPFN MCP tools to fit on the fit rows and predict the predict rows. For regression the
