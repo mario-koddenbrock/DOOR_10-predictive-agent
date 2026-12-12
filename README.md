@@ -120,7 +120,7 @@ Decided by Mario (2026-12-11):
 The offline Python path, not switched:
 
 - `python -m tinsel` routes through the HTW Qwen gateway (`tinsel/llm.py`) and fits TabPFN with
-  `tabpfn-client` (`tinsel/predict.py`, `tinsel/limits.py`). It was used for the runs above.
+  `tabpfn-client` (`tinsel/predict.py`, `tinsel/limits.py`). Its live checks ran on 2026-12-11.
 - The fit-check limits in `tinsel/limits.py` come from the `tabpfn-client` server settings. The MCP
   path will need its own source for those limits.
 
@@ -136,40 +136,6 @@ python -m pytest -q
 
 The suite runs offline. It uses a fake model call and fixed limits, and it never calls the model
 gateway or the TabPFN API.
-
-## End-to-end run
-
-Router check (live, `qwen3.8-27b`):
-
-- Lookup, "How many wooden trains did we make in November?": route `lookup`, code sums
-  `units_planned` for "wooden train" toys in 2026-11. Answer: **128**.
-- Prediction, "Which toys will run out before the 24th?": route `prediction`, but the target chosen
-  is `stock_end_of_week`, not `units_sold`. The question literally asks about stock, so this is a
-  defensible reading, but forecasting stock from production plans is weak. Resolved: target is
-  `units_sold` (see "Target choice").
-
-Prediction run (live, `qwen3.8-27b` routing, TabPFN regression on `units_sold`):
-
-- Route: `prediction`, target `units_sold`, 392 training rows, 24 rows to predict, 6 features.
-- TabPFN forecasts for the three future weeks, per toy (mean, with the 10% to 90% range), for
-  example: spinning top 91 (88 to 94) against a plan of 90; toy drum 24 (17 to 33) against a plan
-  of 21.
-- The answer text is **wrong**. It says all eight toys run out before the 24th. The explanation
-  step had no current stock per toy, so it judged run-out from forecast demand alone. The rocking
-  horse, for one, ended December 7 with 87 in stock and sells about 5 a week.
-- Change made after this run (decision by Mario): the explanation step now also gets the latest
-  recorded stock per toy (`stock_end_of_week` at the last recorded week), so it compares the forecast
-  with the stock on hand. A test checks that the explanation input changes when the stock changes.
-  The explanation still does the comparison itself; nothing is projected in code.
-- Rerun with the stock context: route and fit as before. (Superseded: see the projection rerun below.) Answer: "The jigsaw
-  puzzle, glitter unicorn and spinning top are already out of stock. The toy drum is expected to run
-  out before the 24th, since its stock of 9 is below the predicted ~24 sales for 14 December." Checked by
-  hand against the data: the three at zero stock are correct as to stock, but the answer ignores the
-  planned production for those weeks. The drum claim is wrong: 9 + 21 planned - 24 forecast is still
-  positive. The plush bear is missed: 6 + 54 planned - 57 forecast is negative by late December. The
-  answer is therefore partly wrong. The model does the arithmetic, which is the weakness.
-- The first upload attempts failed with a DNS error and were retried by the client; the run then
-  completed.
 
 ## Target choice for "will run out" questions
 
@@ -198,14 +164,3 @@ stock, and the 24 most recent recorded rows, and writes the answer from them.
 - The projection ignores lost sales and timing within a week. "Before the 24th" is answered by week,
   and the 24th falls inside the week starting 21 December.
 - Feature importance is not included.
-
-### Rerun with the run-out projection in code
-
-Same question and token route as above; output in `scratch/run_prediction_projection.txt`.
-
-- Answer: "The jigsaw puzzle 1000 pieces, glitter unicorn, and spinning top will run out before the
-  24th, as their projected stock drops below zero starting in the week of December 14th. The plush
-  bear is also projected to run out during the week of December 21st, which includes the 24th."
-- Checked by hand against the CSV and the forecast means: jigsaw -0.5, glitter -0.3 and spinning top
-  -0.9 in the week of 14 December; plush bear 2.9, then -1.6 in the week of 21 December; toy drum stays
-  positive (2.3 at the end of 28 December), so it is correctly left out.
