@@ -100,7 +100,8 @@ table, and the answer.
 
 - The target column exists.
 - There are rows to predict, and at least 2 rows with a known target.
-- Training rows and feature columns are within the model's limits, read from the TabPFN server.
+- Training rows and feature columns are within the model's limits, read from the TabPFN settings
+  through `tabpfn-client`. This applies to the offline path only.
 - Columns blank on the rows to predict are dropped (e.g. `stock_end_of_week`). They would leak
   nothing, but they cannot be used as features either.
 - Task: a numeric target with 11 or more distinct values is regression. Anything else is
