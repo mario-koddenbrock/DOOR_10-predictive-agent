@@ -8,8 +8,8 @@ There are two ways to run it:
 
 - **With Claude Code** (main path). Claude Code routes the question, calls TabPFN through its MCP
   server, and writes the answer.
-- **Offline** (`python -m tinsel`). A local model behind the HTW gateway routes the question, and
-  `tabpfn-client` runs the fit.
+- **Offline** (`python -m tinsel`). A local open-weight model behind an OpenAI-compatible endpoint
+  routes the question, and `tabpfn-client` runs the fit.
 
 ## Run the prediction with Claude Code
 
@@ -66,8 +66,8 @@ python scripts/make_inventory.py    # writes data/workshop_inventory.csv and its
 ```bash
 conda activate door10            # or create it; see requirements.txt
 pip install -r requirements.txt
-export LOCAL_LLM_BASE_URL=https://f2ki-h100-1.f2.htw-berlin.de:11435/v1  # HTW gateway, needs HTW VPN
-export LITELLM_API_KEY=...       # gateway key
+export LOCAL_LLM_BASE_URL=https://your-local-endpoint/v1  # OpenAI-compatible endpoint
+export LITELLM_API_KEY=...       # API key for that endpoint, if it needs one
 export TABPFN_TOKEN=...          # TabPFN client token
 ```
 
@@ -115,7 +115,8 @@ If a check fails, Tinsel says why and does not call TabPFN.
   question, check the fit, and answer. Claude Code calls the TabPFN MCP server
   (`.mcp.json`, `https://api.priorlabs.ai/mcp/server`).
 - **Run-out arithmetic:** `tinsel/runout.py`, plain Python, used by both paths.
-- **Offline path:** `python -m tinsel` routes through the HTW Qwen gateway (`tinsel/llm.py`) and fits
+- **Offline path:** `python -m tinsel` routes through an OpenAI-compatible endpoint that serves a local
+  model (`tinsel/llm.py`) and fits
   TabPFN with `tabpfn-client` (`tinsel/predict.py`, `tinsel/limits.py`). The fit-check limits in
   `tinsel/limits.py` come from the `tabpfn-client` server settings. The MCP server does not report
   limits, so the Claude Code path relies on the run above and not on a documented limit.

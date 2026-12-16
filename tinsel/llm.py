@@ -1,6 +1,6 @@
 """The one place that calls a language model. Swap the model here and nowhere else.
 
-Talks to the HTW KI-Werkstatt vLLM gateway (OpenAI-compatible chat endpoint). Needs the HTW VPN.
+Talks to an OpenAI-compatible chat endpoint that serves a local model, for example a vLLM server.
 Environment:
     LOCAL_LLM_BASE_URL  base URL including /v1, e.g. https://host:port/v1
     LITELLM_API_KEY     bearer key for the gateway
